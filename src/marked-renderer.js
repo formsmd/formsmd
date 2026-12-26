@@ -239,7 +239,21 @@ renderer.paragraph = function (text) {
 		const fieldName = matchesFormField[1];
 		const fieldInputType = matchesFormField[3].toLowerCase();
 		const fieldRequired = matchesFormField[2] ? true : false;
-		const fieldParams = matchesFormField[4].replace(/(<([^>]+)>)/gi, ""); // Strip all HTML tags from the params
+		let fieldParams = matchesFormField[4];
+		if (fieldInputType === "fileinput" && fieldParams.includes("<em>")) {
+			// Marked reads the stars in "image/*, video/*" as emphasis.
+			// Restore them only in the accept list before stripping HTML.
+			const delimiter = markedSettings["form-delimiter"];
+			fieldParams = fieldParams
+				.split(delimiter)
+				.map((param) =>
+					/^\s*accept\s*=/i.test(param)
+						? param.replace(/((?:audio|image|video)\/)<\/?em>/gi, "$1*")
+						: param,
+				)
+				.join(delimiter);
+		}
+		fieldParams = fieldParams.replace(/(<([^>]+)>)/gi, ""); // Strip all HTML tags from the params
 		try {
 			if (
 				fieldInputType === "textinput" ||

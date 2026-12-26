@@ -1297,7 +1297,8 @@ class Composer {
 	 *
 	 * @typedef {Object} FileInputParamsType
 	 * @property {number} [sizeLimit] Maximum file size in MB. Defaults to `10`.
-	 * @property {true} [imageOnly] When set, only image files are accepted.
+	 * @property {true} [imageOnly] Hint to show image files in the file picker.
+	 * @property {string} [accept] Comma-separated file extensions or MIME types for the file picker. Takes precedence over `imageOnly`.
 	 * @property {string} [currentFile] The current file that exists in the database. Use a URL for best results, for example, https://example.s3.com/image.png.
 	 */
 
@@ -1326,6 +1327,9 @@ class Composer {
 		}
 		if (params.imageOnly !== undefined) {
 			templateChunks.push(`\t${formDelimiter}imageonly`);
+		}
+		if (params.accept !== undefined) {
+			templateChunks.push(`\t${formDelimiter}accept = ${params.accept}`);
 		}
 		if (params.currentFile !== undefined) {
 			templateChunks.push(
