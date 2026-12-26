@@ -1,7 +1,61 @@
 "use strict";
 
 const { createFileField } = require("../src/form-field-create");
+const { Composer } = require("../src/composer");
+const { getDefaultSettings } = require("../src/settings-parse");
+const { createContentTemplate } = require("../src/templates-create");
 const beautify = require("beautify");
+
+describe("File picker filters", () => {
+	test.each([
+		["accept = image/*,.pdf", "image/*,.pdf"],
+		["imageonly | accept = .csv", ".csv"],
+		["accept = application/pdf | imageonly", "application/pdf"],
+		["imageonly", "image/*"],
+		["", null],
+	])("renders %s", (params, expected) => {
+		const field = document.createElement("div");
+		field.innerHTML = createFileField("file", false, "", params, "|", "", "en");
+		const input = field.querySelector('input[type="file"]');
+		expect(input.getAttribute("accept")).toBe(expected);
+	});
+
+	test("keeps quotes inside the accept attribute", () => {
+		const field = document.createElement("div");
+		const value = '.pdf" data-extra="value';
+		field.innerHTML = createFileField(
+			"file",
+			false,
+			"",
+			`accept = ${value}`,
+			"|",
+			"",
+			"en",
+		);
+		const input = field.querySelector('input[type="file"]');
+		expect(input.accept).toBe(value);
+		expect(input.hasAttribute("data-extra")).toBe(false);
+	});
+
+	test.each(["|", "\n"])(
+		"preserves MIME wildcards through Composer and Markdown with delimiter %j",
+		(formDelimiter) => {
+			const accept = "image/*, video/*, .pdf";
+			const template = new Composer({ formDelimiter }).fileInput("file", {
+				question: "Upload a file",
+				accept,
+			});
+			const field = document.createElement("div");
+			field.innerHTML = createContentTemplate(
+				template,
+				{ ...getDefaultSettings(), "form-delimiter": formDelimiter },
+				{},
+				true,
+			).template;
+			expect(field.querySelector('input[type="file"]').accept).toBe(accept);
+		},
+	);
+});
 
 // Case 1
 

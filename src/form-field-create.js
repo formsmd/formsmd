@@ -1233,7 +1233,7 @@ const fileFieldTemplate = `
 				type="file"
 				class="fmd-form-file-input"
 				{% if required and not validParams.currentfile %}required{% endif %}
-				{% if validParams.imageonly %}accept="image/*"{% endif %}
+				{% if validParams.accept %}accept="{{ validParams.accept | escape }}"{% elif validParams.imageonly %}accept="image/*"{% endif %}
 				{% if validParams.disabled %}disabled{% endif %}
 				{% if validParams.autofocus %}data-fmd-autofocus{% endif %}
 			>
@@ -1314,6 +1314,8 @@ function createFileField(
 		} else if (key === "sizelimit" && isNumeric(value)) {
 			validParams[key] = Math.ceil(Math.abs(Number(value)));
 		} else if (key === "imageonly" && value) {
+			validParams[key] = value;
+		} else if (key === "accept" && value && typeof value === "string") {
 			validParams[key] = value;
 		} else if (key === "currentfile" && value && typeof value === "string") {
 			validParams[key] = value;

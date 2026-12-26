@@ -101,6 +101,20 @@ const formsmd = new Formsmd(
 formsmd.init();
 ```
 
+### Filtering file types
+
+Use `accept` to suggest file extensions or MIME types in the file picker.
+
+```javascript
+composer.fileInput("attachment", {
+  question: "Upload an image or PDF",
+  accept: "image/*,.pdf"
+});
+```
+
+In a template, use `attachment = FileInput(| question = Upload an image or PDF | accept = image/*,.pdf)`.
+An explicit `accept` takes precedence over `imageOnly`. Always validate uploaded files on the server because users can override the [file picker filter](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/accept).
+
 ## Build
 
 Run the following to build the project:
